@@ -1,42 +1,15 @@
-<!doctype html>
-<html lang="ru">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>TextMind — обработка документа</title>
-  <style>
-    body { font: 1rem/1.6 system-ui, sans-serif; color: #172534; background: #f0f4f4; margin: 0; }
-    main { max-width: 42rem; margin: 4rem auto; padding: 0 1.25rem 3rem; }
-    h1 { font-size: 2.5rem; margin-bottom: .3rem; }
-    form, section { background: white; border: 1px solid #b6c8c8; border-radius: .75rem; padding: 1.25rem; margin-top: 1.5rem; }
-    label { display: block; font-weight: 650; }
-    input { display: block; margin: .75rem 0 1rem; max-width: 100%; }
-    button { font: inherit; background: #175552; color: white; border: 0; border-radius: .4rem; padding: .5rem 1rem; cursor: pointer; }
-    a { color: #175552; }
-    :focus-visible { outline: 3px solid #174b93; outline-offset: 3px; }
-    .result { white-space: pre-wrap; overflow-wrap: anywhere; }
-    .error { color: #882420; }
-  </style>
-</head>
-<body>
-  <main>
-    <h1>TextMind</h1>
-    <p>Загрузите текстовый документ, чтобы увидеть результат обработки.</p>
-    <form method="post" enctype="multipart/form-data">
-      <label for="file">Документ PDF или DOCX</label>
-      <p id="file-help">До 20 МБ. Используйте учебный файл без конфиденциальных данных.</p>
-      <input id="file" name="file" type="file" accept=".pdf,.docx" aria-describedby="file-help" required>
-      <button type="submit">Обработать документ</button>
-    </form>
-    {% if error %}<p role="alert" class="error">{{ error }}</p>{% endif %}
-    {% if result %}
-    <section aria-labelledby="result-title">
-      <h2 id="result-title">Результат обработки</h2>
-      <p><strong>Файл</strong> {{ result.filename }}</p>
-      <p class="result">{{ result.result }}</p>
-    </section>
-    {% endif %}
-    <p>Приложение не хранит файлы и результаты после запроса. Когда Ollama доступна, фрагмент текста отправляется локальной модели на этом компьютере. <a href="/docs">Документация API</a></p>
-  </main>
-</body>
-</html>
+{% extends "base.html" %}
+{% block title %}Загрузка документа · TextMind{% endblock %}
+{% block main %}
+<section class="intro">
+  <h1>Задайте вопрос документу</h1>
+  <p>Загрузите PDF или DOCX. TextMind найдёт ответ в тексте и покажет, где его прочитать.</p>
+</section>
+<form class="panel upload" method="post" enctype="multipart/form-data">
+  <label for="file">Выберите документ</label>
+  <p id="file-help" class="muted">До 100 страниц и 20 МБ. Нужен файл с текстовым слоем.</p>
+  <input id="file" name="file" type="file" accept=".pdf,.docx" aria-describedby="file-help" required>
+  {% if error %}<p role="alert" class="error">{{ error }}</p>{% endif %}
+  <button type="submit">Загрузить и открыть чат</button>
+</form>
+{% endblock %}

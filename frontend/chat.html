@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}Чат с документом · TextMind{% endblock %}
+{% block main %}
+<section class="intro chat-heading">
+  <h1>{{ document.filename }}</h1>
+  <p>Документ готов · страниц: {{ document.pages }}</p>
+  <nav class="links" aria-label="Документ">
+    <a href="/documents/{{ document.id }}/source" target="_blank" rel="noopener">Открыть PDF-источник</a>
+    <a href="/documents/{{ document.id }}/text" target="_blank" rel="noopener">Извлечённый текст</a>
+    <a href="/">Загрузить другой файл</a>
+  </nav>
+</section>
+{% include "conversation.html" %}
+<details class="delete">
+  <summary>Удалить документ</summary>
+  <p>Файл, извлечённый текст и переписка будут удалены.</p>
+  <form method="post" action="/documents/{{ document.id }}/delete">
+    <button class="danger" type="submit">Удалить сейчас</button>
+  </form>
+</details>
+{% endblock %}

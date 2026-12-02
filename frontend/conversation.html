@@ -1,0 +1,37 @@
+<section id="conversation" class="panel chat" aria-labelledby="conversation-title">
+  <h2 id="conversation-title">Вопросы к документу</h2>
+  <div role="log" aria-live="polite">
+    {% for turn in turns %}
+      <article class="turn">
+        <p class="question">{{ turn.question }}</p>
+        {% if turn.citations %}
+          <div class="answer">
+            {% for citation in turn.citations %}
+              <blockquote>
+                <p>{{ citation.text }}</p>
+                <footer><a href="/documents/{{ document.id }}/source#page={{ citation.page }}" target="_blank" rel="noopener">
+                  Стр. {{ citation.page }}, абз. {{ citation.paragraph }}
+                </a></footer>
+              </blockquote>
+            {% endfor %}
+          </div>
+        {% else %}
+          <p class="answer">{{ turn.answer }}</p>
+        {% endif %}
+      </article>
+    {% else %}
+      <p class="muted">Сформулируйте первый вопрос своими словами.</p>
+    {% endfor %}
+  </div>
+  <form method="post" action="/documents/{{ document.id }}/ask" class="composer"
+        hx-post="/documents/{{ document.id }}/ask" hx-target="#conversation" hx-swap="outerHTML"
+        hx-disabled-elt="find button">
+    <label for="question">Ваш вопрос</label>
+    <textarea id="question" name="question" rows="2" maxlength="1000" required>{{ question or '' }}</textarea>
+    {% if error %}<p class="error" role="alert">{{ error }}</p>{% endif %}
+    <div class="links">
+      <button type="submit">{{ "Повторить" if error else "Спросить" }}</button>
+      <span class="htmx-indicator muted" role="status">Ищу ответ в документе…</span>
+    </div>
+  </form>
+</section>

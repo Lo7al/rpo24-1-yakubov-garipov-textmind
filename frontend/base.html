@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="htmx-config" content='{"allowEval":false,"allowScriptTags":false,"includeIndicatorStyles":false,"historyEnabled":false}'>
+  <title>{% block title %}TextMind{% endblock %}</title>
+  <link rel="stylesheet" href="/static/textmind.css">
+  <script src="/static/htmx.min.js" defer></script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="brand" href="/">TextMind</a>
+      <span class="local">Локальный режим</span>
+    </div>
+  </header>
+  <main class="wrap" id="main">
+    {% block main %}{% endblock %}
+  </main>
+  <footer class="wrap footer">
+    <details>
+      <summary>Как хранятся данные</summary>
+      <p>TextMind хранит PDF-источник, извлечённый текст, векторы и переписку в локальной базе до 24 часов. Документ можно удалить сразу на странице чата. Cookies сохраняют доступ к документам в текущем браузере. Текст передаётся локальной Ollama для поиска и ответа.</p>
+    </details>
+    <a href="/docs">Документация API</a>
+  </footer>
+</body>
+</html>

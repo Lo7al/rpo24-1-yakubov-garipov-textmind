@@ -21,6 +21,7 @@ build/
 *.pt
 chroma_db/
 data/raw/
+data/*.sqlite3*
 
 # Системное и редакторы
 .DS_Store
