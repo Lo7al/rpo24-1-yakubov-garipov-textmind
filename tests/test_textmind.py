@@ -41,6 +41,8 @@ class ProjectTest(unittest.TestCase):
     async def fake_ollama(self, path, payload):
         if path == "/api/embed":
             self.assertEqual(payload["model"], "bge-m3")
+            if payload["input"][0] == "An unrelated subject":
+                return {"embeddings": [[0.0, 1.0] + [0.0] * 1022 for _ in payload["input"]]}
             return {"embeddings": [[1.0] + [0.0] * 1023 for _ in payload["input"]]}
         self.assertEqual(payload["model"], "qwen2.5:3b")
         request = json.loads(payload["messages"][-1]["content"])
@@ -50,6 +52,8 @@ class ProjectTest(unittest.TestCase):
             quotes = []
         elif question == "Invented":
             quotes = [{"fragment": 0, "text": "Books go to the moon."}]
+        elif question == "Retry retrieval" and "Пример:" not in payload["messages"][0]["content"]:
+            quotes = []
         else:
             hit = next(item for item in request["fragments"] if "Wednesday" in item["text"])
             quotes = [{"fragment": hit["id"], "text": hit["text"]}]
@@ -71,6 +75,12 @@ class ProjectTest(unittest.TestCase):
                 {"text": "Books are issued on Wednesday.", "page": 2, "paragraph": 1},
             ])
         self.assertEqual(len(self.calls[-1]["history"]), 2)
+        retried = self.client.post(f"/api/documents/{doc_id}/questions", json={"question": "Retry retrieval"})
+        self.assertEqual(retried.json()["citations"][0]["page"], 2)
+        self.assertEqual([item["question"] for item in self.calls[-2:]], ["Retry retrieval", "Retry retrieval"])
+        unrelated = self.client.post(f"/api/documents/{doc_id}/questions", json={"question": "An unrelated subject"})
+        self.assertEqual(unrelated.json()["answer"], NO_ANSWER)
+        self.assertEqual(self.calls[-1]["question"], "Retry retrieval")
         for question in ("Unanswerable", "Invented"):
             result = self.client.post(f"/api/documents/{doc_id}/questions", json={"question": question})
             self.assertEqual(result.json()["answer"], NO_ANSWER)
